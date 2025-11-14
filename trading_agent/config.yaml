@@ -1,0 +1,100 @@
+# AI Trading Agent Configuration
+# This file configures all aspects of the trading system
+
+# Trading mode: 'live', 'paper', or 'backtest'
+mode: paper
+
+# Symbols to trade
+symbols:
+  - NQ  # E-mini NASDAQ-100 Futures
+  - ES  # E-mini S&P 500 Futures
+
+# Logging configuration
+log_level: INFO
+log_file: trading_agent.log
+
+# Market Data Provider Configuration
+data_provider:
+  provider: mock  # Options: 'mock', 'polygon', 'rithmic', 'ibkr'
+
+  # For Polygon.io
+  api_key: ${POLYGON_API_KEY}  # Set via environment variable
+  websocket_url: wss://socket.polygon.io/stocks
+
+  # For Rithmic
+  host: ""
+  port: 0
+
+  # Connection settings
+  reconnect_delay: 5          # Seconds to wait before reconnecting
+  heartbeat_interval: 30      # Seconds between heartbeat pings
+
+# Broker Configuration
+broker:
+  broker: mock  # Options: 'mock', 'rithmic', 'ibkr', 'alpaca'
+  paper_trading: true
+
+  # IBKR specific
+  host: 127.0.0.1
+  port: 7497  # 7497 for paper, 7496 for live TWS
+
+  # Rithmic specific
+  username: ${RITHMIC_USERNAME}
+  password: ${RITHMIC_PASSWORD}
+  account_id: ${ACCOUNT_ID}
+
+  # Alpaca specific
+  api_key: ${ALPACA_API_KEY}
+  api_secret: ${ALPACA_API_SECRET}
+
+# ML Model Configuration
+model:
+  model_path: models/trading_model.pt  # Path to trained model
+  model_type: pytorch  # Options: 'pytorch', 'onnx', 'sklearn'
+  input_features: 50   # Number of input features expected
+
+  # Signal thresholds
+  threshold_buy: 0.6   # Probability threshold for BUY signal (0-1)
+  threshold_sell: 0.6  # Probability threshold for SELL signal (0-1)
+  confidence_min: 0.5  # Minimum confidence to generate signal
+
+# Risk Management Configuration
+risk:
+  max_position_size: 1         # Maximum contracts per position
+  max_trades_per_minute: 10    # Rate limit
+  max_daily_loss: 1000.0       # Maximum daily loss in USD
+  max_daily_trades: 100        # Maximum trades per day
+  cooldown_after_trade: 5      # Cooldown period in seconds
+  volatility_threshold: 0.05   # Max volatility threshold
+  max_spread_bps: 10.0         # Maximum spread in basis points
+
+# Feature Engineering Configuration
+features:
+  tick_window_size: 5000       # Maximum ticks to store
+  tick_window_seconds: 300     # Maximum age of ticks (5 minutes)
+
+  # Feature toggles
+  enable_bid_ask_spread: true
+  enable_midprice: true
+  enable_delta: true
+  enable_imbalance: true
+  enable_microprice: true
+  enable_velocity: true
+  enable_volatility: true
+  enable_volume_pressure: true
+
+  # Rolling window sizes for features
+  rolling_windows:
+    - 10
+    - 30
+    - 60
+    - 100
+
+# Backtesting Configuration
+backtest:
+  data_path: data/tick_data.csv  # Path to historical tick data
+  start_date: "2024-01-01"
+  end_date: "2024-01-31"
+  initial_capital: 100000.0
+  commission_per_contract: 2.50  # USD per contract
+  slippage_ticks: 1              # Ticks of slippage per trade
